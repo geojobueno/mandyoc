@@ -528,17 +528,16 @@ PetscErrorCode build_veloc(int dimensions)
 
 	if (dimensions == 2) {
 		ierr = Swarm2Mesh_2d();
-
+		ierr = calc_drho();CHKERRQ(ierr);
 		ierr = AssembleA_Veloc_2d(VA,VG,da_Veloc,da_Thermal); CHKERRQ(ierr);
 	} else {
 		ierr = Swarm2Mesh_3d();
-
+		ierr = calc_drho();CHKERRQ(ierr);
 		ierr = AssembleA_Veloc_3d(VA,VG,da_Veloc,da_Thermal); CHKERRQ(ierr);
 	}
 
 	ierr = VecReciprocal(Precon);
 
-	ierr = calc_drho();CHKERRQ(ierr);
 
 	if (dimensions == 2) {
 		ierr = AssembleF_Veloc_2d(Vf,da_Veloc,da_Thermal,Vf_P); CHKERRQ(ierr);
