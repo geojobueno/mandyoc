@@ -923,7 +923,7 @@ PetscErrorCode sp_evaluate_surface_processes_2d_theunissen(PetscReal dt){
         PetscReal dep_factor = dx_sed/Ld; // dimensionless deposition factor
         PetscReal Qs_total = sedimentation_rate * (dt/seg_per_ano); // (m^2) sediment volume in the time step
         PetscReal Qs_flux, Qs_potential, Qs_excess, Qs_real_dep, h_potential, h_dep; // aux variables to calculate Qs in each node and the potential height
-        PetscReal current_topo, h_accommodation; // topography and accomodation thickness 
+        PetscReal current_topo, h_accommodation, h_thresh=50.0; // topography and accomodation thickness 
         Qs_flux = Qs_total;
         
         if (verbose_debug==true){
@@ -949,17 +949,19 @@ PetscErrorCode sp_evaluate_surface_processes_2d_theunissen(PetscReal dt){
             // Sediment Bypass
             if (h_potential <= h_accommodation){
                 h_dep = h_potential;
-                Qs_real_dep = h_dep*dx_sed;
                 //Qs_excess = 0;
 
             } else {
                 h_dep = h_accommodation;
-                Qs_real_dep = h_dep*dx_sed;
                 // calculate the amount of sediment bypassed
-                
                 //Qs_excess = Qs_potential-Qs_real_dep;
             }
 
+            if (j>1 && (current_topo + h_dep) > seq_array[2*(j-1)+1]){
+                h_dep = h_dep*0.1;
+            }
+
+            Qs_real_dep = h_dep*dx_sed;
             if (verbose_debug==true){
             printf("current_topo = %f\n", current_topo);
             printf("h_potential = %f\n", h_potential);
@@ -993,18 +995,23 @@ PetscErrorCode sp_evaluate_surface_processes_2d_theunissen(PetscReal dt){
             // Sediment Bypass
             if (h_potential <= h_accommodation){
                 h_dep = h_potential;
-                Qs_real_dep = h_dep*dx_sed;
+                // Qs_real_dep = h_dep*dx_sed;
                 Qs_excess = 0;
 
             } else {
                 h_dep = h_accommodation;
-                Qs_real_dep = h_dep*dx_sed;
+                // Qs_real_dep = h_dep*dx_sed;
                 // calculate the amount of sediment bypassed
-                
+        
                 Qs_excess = Qs_potential-Qs_real_dep;
             }
 
-            
+            if (j<n-1&& (current_topo + h_dep) > seq_array[2*(j+1)+1]){
+                h_dep = h_dep*0.1;
+                // Qs_real_dep = h_dep*dx_sed;
+            }
+
+            Qs_real_dep = h_dep*dx_sed;
             // Update topography
             seq_array[2*j+1] += h_dep;
 
