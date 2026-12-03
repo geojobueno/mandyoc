@@ -575,13 +575,14 @@ PetscErrorCode Swarm2Mesh_2d(){
 			ierr = DMGlobalToLocalBegin(da_Thermal,geoq_rho,INSERT_VALUES,local_geoq_rho);
 			ierr = DMGlobalToLocalEnd(  da_Thermal,geoq_rho,INSERT_VALUES,local_geoq_rho);
 			ierr = DMDAVecGetArray(da_Thermal,local_geoq_rho,&qq_rho);CHKERRQ(ierr);
-			PetscReal rho_min=air_threshold_density/rho0_scaled,rho_max=2700.0*0.8/rho0_scaled, rho_mean; //check: in the future, make this free to the user modify
+			PetscReal rho_min=50/rho0_scaled,rho_max=2700.0*0.8/rho0_scaled, rho_mean; //check: in the future, make this free to the user modify
+			PetscReal surf_visc_factor = 500;
 			for (k=sz; k<sz+mmz-1; k++) {
 				for (i=sx; i<sx+mmx-1; i++) {
 					rho_mean = (qq_rho[k][i] + qq_rho[k][i+1] + qq_rho[k+1][i] + qq_rho[k+1][i+1])/4.0;
 					if (rho_mean>rho_min && rho_mean<rho_max){
-						if (qq[k][i]<visc_MIN*50) qq[k][i]=visc_MIN*50;
-						if (qq[k][i+1]<visc_MIN*50) qq[k][i+1]=visc_MIN*50;
+						if (qq[k][i]<visc_MIN*surf_visc_factor) qq[k][i]=visc_MIN*surf_visc_factor;
+						if (qq[k][i+1]<visc_MIN*surf_visc_factor) qq[k][i+1]=visc_MIN*surf_visc_factor;
 					}
 				}
 			}
